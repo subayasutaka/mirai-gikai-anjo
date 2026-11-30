@@ -6,7 +6,7 @@ type ReadResult<T> = {
 
 /**
  * 公開中の議案・説明を覚えておく秒数。
- * 管理画面やSQLで直した文は、この秒数が過ぎた次のアクセスから順に新しくなる。
+ * 管理画面やSQLで直した文は、この秒数が過ぎたあとの最初のアクセスから新しくなる（fresh-cache.ts）。
  */
 export const ANJO_DATA_REVALIDATE_SECONDS = 60;
 

@@ -4,14 +4,10 @@ import {
   topicContentSchema,
 } from "@mirai-gikai/shared/anjo/topics";
 import { createAdminClient } from "@mirai-gikai/supabase";
-import { unstable_cache } from "next/cache";
-import { CACHE_TAGS } from "@/lib/cache-tags";
-import {
-  ANJO_DATA_REVALIDATE_SECONDS,
-  readBillData,
-} from "../shared/read-bill-data";
+import { readBillData } from "../shared/read-bill-data";
+import { freshCache } from "./fresh-cache";
 
-const listPublishedTopicRows = unstable_cache(
+const listPublishedTopicRows = freshCache(
   () =>
     readBillData("bill-list", (signal) =>
       createAdminClient()
@@ -24,8 +20,7 @@ const listPublishedTopicRows = unstable_cache(
         .order("id")
         .abortSignal(signal)
     ),
-  ["anjo-published-topics"],
-  { revalidate: ANJO_DATA_REVALIDATE_SECONDS, tags: [CACHE_TAGS.BILLS] }
+  ["anjo-published-topics-v2"]
 );
 
 export async function listAnjoTopics() {
