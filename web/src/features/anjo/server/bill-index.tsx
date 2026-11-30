@@ -24,8 +24,8 @@ import {
 import { BrowseFilters } from "./browse-filters";
 import { Furigana } from "./furigana";
 import { ReadingText } from "./reading-text";
-import { ThemePhoto } from "./theme-photo";
 import { listAnjoBills } from "./repository";
+import { ThemePhoto } from "./theme-photo";
 import { TopicCard } from "./topic-card";
 import { listAnjoTopics } from "./topic-repository";
 

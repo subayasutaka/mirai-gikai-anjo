@@ -16,6 +16,7 @@ import { Check, MapPin, Minus } from "lucide-react";
 import {
   COMMITTEE_STEP_INDEX,
   describeCommitteeSplit,
+  getProgressMarker,
   isSkippedProgressStep,
 } from "../shared/utils/progress";
 import { AnjoMarkdown, Furigana } from "./furigana";
@@ -109,6 +110,7 @@ export function AnjoProgress({
       <ol className="anjo-progress-steps">
         {steps.map((step, index) => {
           const skipped = isSkippedProgressStep(index, committeeOmitted);
+          const marker = getProgressMarker(index, current, skipped);
           const date = dates[step.dateField];
           const split =
             index === COMMITTEE_STEP_INDEX
@@ -133,12 +135,10 @@ export function AnjoProgress({
               aria-current={!skipped && index === current ? "step" : undefined}
             >
               <span className="anjo-step-marker">
-                {skipped ? (
+                {marker === "skipped" ? (
                   <Minus size={17} aria-label="省略された段階" />
-                ) : index < current ||
-                  (index === current &&
-                    (status === "enacted" || status === "rejected")) ? (
-                  <Check size={17} aria-label="完了した段階" />
+                ) : marker === "done" ? (
+                  <Check size={17} aria-label="済んだ段階" />
                 ) : (
                   index + 1
                 )}

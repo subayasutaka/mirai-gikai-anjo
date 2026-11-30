@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readTopicSearch, topicQuery } from "./topic-navigation";
+
 describe("一覧へ戻る際の絞り込み", () => {
   it("会期・分野・テーマ・入口をURLに保持する", () => {
     const state = readTopicSearch({
