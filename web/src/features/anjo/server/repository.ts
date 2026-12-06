@@ -1,16 +1,12 @@
 import "server-only";
 import { createAdminClient } from "@mirai-gikai/supabase";
-import { unstable_cache } from "next/cache";
 import { validatePreviewToken } from "@/features/bills/server/loaders/validate-preview-token";
-import { CACHE_TAGS } from "@/lib/cache-tags";
-import {
-  ANJO_DATA_REVALIDATE_SECONDS,
-  readBillData,
-} from "../shared/read-bill-data";
+import { readBillData } from "../shared/read-bill-data";
+import { freshCache } from "./fresh-cache";
 
 // 公開中の議案はしばらく覚えておき、アクセスのたびにDBへ行かない（期限切れ直後に同時に来た分は、それぞれ読みに行く）。
 // 失敗（例外）は覚えないので、障害が続いても復旧後すぐ最新に戻る。
-const listPublishedBills = unstable_cache(
+const listPublishedBills = freshCache(
   () =>
     readBillData("bill-list", (signal) =>
       createAdminClient()
@@ -22,8 +18,7 @@ const listPublishedBills = unstable_cache(
         .order("submitted_date", { ascending: false })
         .abortSignal(signal)
     ),
-  ["anjo-published-bills"],
-  { revalidate: ANJO_DATA_REVALIDATE_SECONDS, tags: [CACHE_TAGS.BILLS] }
+  ["anjo-published-bills-v2"]
 );
 
 export async function listAnjoBills() {
@@ -41,10 +36,9 @@ function readBill(id: string, preview: boolean) {
   });
 }
 
-const getPublishedBill = unstable_cache(
+const getPublishedBill = freshCache(
   (id: string) => readBill(id, false),
-  ["anjo-published-bill"],
-  { revalidate: ANJO_DATA_REVALIDATE_SECONDS, tags: [CACHE_TAGS.BILLS] }
+  ["anjo-published-bill-v2"]
 );
 
 export async function getAnjoBill(id: string, token?: string) {

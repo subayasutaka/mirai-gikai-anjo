@@ -18,3 +18,16 @@ export function describeCommitteeSplit(
     hard: `${committeeCount}委員会に分割して付託・審査`,
   };
 }
+
+/**
+ * 段階の丸に出すもの。「いまの段階」はその出来事（上程など）が済んだことを表すので、
+ * いまの段階までチェックを付ける。
+ */
+export function getProgressMarker(
+  index: number,
+  current: number,
+  skipped: boolean
+): "skipped" | "done" | "number" {
+  if (skipped) return "skipped";
+  return current >= 0 && index <= current ? "done" : "number";
+}
