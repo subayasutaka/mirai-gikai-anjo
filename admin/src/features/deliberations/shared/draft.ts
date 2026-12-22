@@ -37,10 +37,10 @@ export function formatDeliberation(
   if (!validated.pairs.length)
     throw new Error("質問と答弁を1組以上確認してください。");
   const displayDate = date.split("-").map(Number).join(".");
-  return `${RECORD_START}\n## 審議での質問と市の答弁\n\n### ${displayDate} ${stage}\n\n運営者が録音と照合して編集した要約です。公式会議録の逐語引用ではありません。\n\n${validated.pairs
+  return `${RECORD_START}\n## 審議での質問と市の答弁\n\n### ${displayDate} ${stage}\n\n運営者が編集した要約です。公式会議録の逐語引用ではありません。\n\n${validated.pairs
     .map(
       (pair, index) =>
-        `#### ${index + 1}. ${escaped(pair.questioner)}の質問\n\n${escaped(pair.question)}\n\n**市の答弁（${escaped(pair.respondent)}）**\n\n${escaped(pair.answer)}\n\n録音の位置：${escaped(pair.time || "未確認")}`
+        `#### ${index + 1}. ${escaped(pair.questioner)}の質問\n\n${escaped(pair.question)}\n\n**市の答弁（${escaped(pair.respondent)}）**\n\n${escaped(pair.answer)}\n\n時刻：${escaped(pair.time || "未確認")}`
     )
     .join("\n\n")}\n${RECORD_END}`;
 }

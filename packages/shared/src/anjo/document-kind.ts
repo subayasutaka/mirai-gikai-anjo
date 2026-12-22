@@ -4,6 +4,7 @@ export const ANJO_DOCUMENT_KINDS = [
   { kind: "bill", label: "議案" },
   { kind: "certification", label: "決算認定" },
   { kind: "consent", label: "人事の同意" },
+  { kind: "inquiry", label: "諮問" },
   { kind: "report", label: "報告" },
 ] as const;
 
@@ -14,6 +15,7 @@ export function getAnjoDocumentKind(name: string): AnjoDocumentKind {
   if (/^認定第\d+号/.test(normalized)) return "certification";
   if (/^報告第\d+号/.test(normalized)) return "report";
   if (/^同意第\d+号/.test(normalized)) return "consent";
+  if (/^諮問第\d+号/.test(normalized)) return "inquiry";
   return "bill";
 }
 
@@ -25,6 +27,10 @@ export function getAnjoDocumentStatus(name: string, status: string): string {
   if (kind === "consent") {
     if (status === "enacted") return "採決・同意";
     if (status === "rejected") return "採決・不同意";
+  }
+  if (kind === "inquiry") {
+    if (status === "enacted") return "採決・異議ない旨を答申";
+    if (status === "rejected") return "採決・異議ある旨を答申";
   }
   if (kind === "certification") {
     if (status === "enacted") return "採決・認定";
@@ -44,6 +50,7 @@ export function countAnjoDocuments(documents: { name: string }[]) {
     bill: 0,
     certification: 0,
     consent: 0,
+    inquiry: 0,
     report: 0,
   };
   for (const document of documents) counts[getAnjoDocumentKind(document.name)]++;

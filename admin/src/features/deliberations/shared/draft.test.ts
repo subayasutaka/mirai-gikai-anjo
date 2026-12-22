@@ -49,6 +49,12 @@ describe("確認済み審議記録の追加", () => {
     expect(result).toContain("質問者未確認");
     expect(result).toContain("00:01:02");
   });
+  it("掲載文に「録音」と書かない", () => {
+    const result = formatDeliberation("2026-09-12", "委員会質疑", draft);
+    expect(result).toContain("運営者が編集した要約です。");
+    expect(result).toContain("時刻：00:01:02");
+    expect(result).not.toContain("録音");
+  });
   it.each([
     "2026-02-30",
     "2026-13-01",
