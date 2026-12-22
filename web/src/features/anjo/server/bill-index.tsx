@@ -90,7 +90,7 @@ export async function AnjoBillIndex({ search = {} }: { search?: TopicSearch }) {
           </Furigana>
         </p>
         <p className="anjo-small">
-          <Furigana>{`掲載済み ${bills.length}件（議案${counts.bill}件・決算認定${counts.certification}件・人事の同意${counts.consent}件・報告${counts.report}件）。${plannedCount ? `うち${plannedCount}件は提出予定です。` : ""}予算の${topics.length}内容を個別に説明しています。予算・決算の事業別説明は一部を掲載しています。`}</Furigana>
+          <Furigana>{`掲載済み ${bills.length}件（議案${counts.bill}件・決算認定${counts.certification}件・人事の同意${counts.consent}件${counts.inquiry ? `・諮問${counts.inquiry}件` : ""}・報告${counts.report}件）。${plannedCount ? `うち${plannedCount}件は提出予定です。` : ""}予算の${topics.length}内容を個別に説明しています。予算・決算の事業別説明は一部を掲載しています。`}</Furigana>
         </p>
       </header>
       {sessions.length > 1 && (
@@ -234,6 +234,7 @@ function BillGroups({
     bill: "条例などの案",
     certification: "昨年度のお金の使い方",
     consent: "委員などを選ぶ案",
+    inquiry: "市長が議会に意見を聞く案",
     report: "市からの報告",
   };
   const groups = [
@@ -299,6 +300,11 @@ function BillGroups({
             <Furigana>
               委員の選任・任命について、議会の同意を求める案件です。
             </Furigana>
+          </p>
+        )}
+        {kind === "inquiry" && (
+          <p className="anjo-small">
+            <Furigana>市長が議会の意見を聞き、議会が答える案件です。</Furigana>
           </p>
         )}
         <div className="anjo-topic-grid">

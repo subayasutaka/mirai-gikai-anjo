@@ -15,6 +15,15 @@ export function anjoDecision(name: string, status: string) {
       explanation: "決まった結果は、資料を確認して掲載します。",
     } as const;
   const positive = status === "enacted";
+  // 諮問は可否を決めるものではなく、議会が市長に意見を答える（答申する）。
+  if (kind === "inquiry")
+    return {
+      label: positive ? "異議ない旨を答申" : "異議ある旨を答申",
+      tone: positive ? "positive" : "negative",
+      explanation: positive
+        ? "議会は、市長からの問いかけに「異議はありません」と答えることに決めました。"
+        : "議会は、市長からの問いかけに「異議があります」と答えることに決めました。",
+    } as const;
   return {
     label:
       kind === "consent"

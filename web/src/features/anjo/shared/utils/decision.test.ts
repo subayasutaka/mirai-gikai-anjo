@@ -16,6 +16,16 @@ describe("議決結果の表示", () => {
     expect(anjoDecision("認定第1号", "enacted").label).toBe("認定");
     expect(anjoDecision("認定第1号", "rejected").label).toBe("不認定");
   });
+  it("諮問は可決・否決ではなく、答申の内容で表示する", () => {
+    const answered = anjoDecision("諮問第1号 人権擁護委員の推薦", "enacted");
+    expect(answered.label).toBe("異議ない旨を答申");
+    expect(answered.tone).toBe("positive");
+    expect(answered.explanation).not.toContain("認められました");
+    expect(anjoDecision("諮問第1号", "rejected").label).toBe(
+      "異議ある旨を答申"
+    );
+    expect(anjoDecision("諮問第1号", "preparing").label).toBe("結果未確認");
+  });
   it("報告に可決を表示せず、審議中を否決にしない", () => {
     expect(anjoDecision("報告第12号", "enacted").label).toBe("報告");
     expect(anjoDecision("第1号", "in_receiving_house").label).toBe(
