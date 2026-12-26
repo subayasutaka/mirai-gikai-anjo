@@ -11,6 +11,8 @@ import {
   type AnjoProgressDates,
   formatProgressDate,
   formatProgressDateRange,
+  formatProgressDateWithYear,
+  spansMultipleYears,
 } from "@mirai-gikai/shared/anjo/progress-dates";
 import { Check, MapPin, Minus } from "lucide-react";
 import {
@@ -76,6 +78,12 @@ export function AnjoProgress({
         }
       : step
   );
+  // 前の年に出された継続審査の議案などは、年を付けないと同じ年の日付に見える。
+  const formatDate = spansMultipleYears(
+    ANJO_PROGRESS_STEPS.map((step) => dates[step.dateField])
+  )
+    ? formatProgressDateWithYear
+    : formatProgressDate;
   return (
     <section className="anjo-progress" aria-label="議案の進み方">
       <div className="anjo-progress-heading">
@@ -119,7 +127,7 @@ export function AnjoProgress({
           const noQuestions = index === 1 && plenaryNoQuestions === true;
           const dateLabel = split
             ? formatProgressDateRange(date, committeeEndDate)
-            : formatProgressDate(date);
+            : formatDate(date);
           return (
             <li
               key={step.label}

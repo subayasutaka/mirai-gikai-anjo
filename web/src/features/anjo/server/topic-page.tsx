@@ -280,7 +280,7 @@ export async function AnjoTopicPage({
             </details>
           ))}
         <p className="anjo-small">
-          資料確認日：{formatDateWithDots(c.checkedOn)}
+          <Furigana>{`資料確認日：${formatDateWithDots(c.checkedOn)}`}</Furigana>
         </p>
         <a
           className="anjo-text-link"
