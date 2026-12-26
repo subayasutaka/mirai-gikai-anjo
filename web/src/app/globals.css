@@ -1216,10 +1216,18 @@ button {
   .anjo-site {
     padding: 10px 14px 14px;
   }
+  /* 読み進めている間はロゴの行（10px + 36px + 8px）を画面の外へ送り、設定の行だけを残す。 */
   .anjo-header {
-    top: 8px;
+    top: -54px;
+    gap: 8px;
     border-radius: 17px;
-    padding: 13px 15px 12px;
+    padding: 10px 15px;
+  }
+  .anjo-header:has(.anjo-logo:focus-visible) {
+    top: 8px;
+  }
+  .anjo-logo {
+    height: 36px;
   }
   .anjo-logo-word {
     font-size: 23px;
@@ -1237,7 +1245,7 @@ button {
     justify-content: space-between;
     gap: 14px;
     border-top: 1px solid var(--color-anjo-border);
-    padding-top: 10px;
+    padding-top: 8px;
   }
   .anjo-reading-control {
     font-size: 11px;
@@ -1699,6 +1707,9 @@ button {
   outline: 3px solid var(--color-anjo-navy);
   outline-offset: 4px;
 }
+.anjo-back-label-short {
+  display: none;
+}
 .anjo-back-bottom {
   margin-top: 32px;
 }
@@ -1832,7 +1843,17 @@ button {
   }
   .anjo-back-nav:not(.anjo-back-bottom) .anjo-back-link {
     pointer-events: auto;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 12px;
+    font-size: 13px;
     box-shadow: 0 3px 10px var(--color-anjo-shadow);
+  }
+  .anjo-back-nav:not(.anjo-back-bottom) .anjo-back-label {
+    display: none;
+  }
+  .anjo-back-nav:not(.anjo-back-bottom) .anjo-back-label-short {
+    display: inline;
   }
   .anjo-back-bottom {
     display: none;
