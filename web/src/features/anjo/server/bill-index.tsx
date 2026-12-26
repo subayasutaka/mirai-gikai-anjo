@@ -12,6 +12,7 @@ import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { routes } from "@/lib/routes";
 import {
+  browseView,
   readTopicSearch,
   type TopicSearch,
   topicQuery,
@@ -52,6 +53,14 @@ export async function AnjoBillIndex({ search = {} }: { search?: TopicSearch }) {
   const topics = allTopics.filter(
     (t) => !session || t.diet_session_id === session[0]
   );
+  // 内容カードがない会期は、議案一覧だけを出す。探し方の切り替えと絞り込みは、
+  // 選んでも0件になるので出さない。state.view は、ほかの会期へ移るときのために残す。
+  const hasTopics = topics.length > 0;
+  if (!hasTopics) {
+    state.category = "";
+    state.theme = "";
+  }
+  const view = browseView(state, topics.length);
   const expandedBills = getTopicBillIds(topics);
   const topicBills = bills.filter((bill) => expandedBills.has(bill.id));
   const topicScope = getTopicScope(topicBills.map((bill) => bill.name));
@@ -90,7 +99,7 @@ export async function AnjoBillIndex({ search = {} }: { search?: TopicSearch }) {
           </Furigana>
         </p>
         <p className="anjo-small">
-          <Furigana>{`掲載済み ${bills.length}件（議案${counts.bill}件・決算認定${counts.certification}件・人事の同意${counts.consent}件${counts.inquiry ? `・諮問${counts.inquiry}件` : ""}・報告${counts.report}件）。${plannedCount ? `うち${plannedCount}件は提出予定です。` : ""}予算の${topics.length}内容を個別に説明しています。予算・決算の事業別説明は一部を掲載しています。`}</Furigana>
+          <Furigana>{`掲載済み ${bills.length}件（議案${counts.bill}件・決算認定${counts.certification}件・人事の同意${counts.consent}件${counts.inquiry ? `・諮問${counts.inquiry}件` : ""}・報告${counts.report}件）。${plannedCount ? `うち${plannedCount}件は提出予定です。` : ""}${hasTopics ? `予算の${topics.length}内容を個別に説明しています。予算・決算の事業別説明は一部を掲載しています。` : ""}`}</Furigana>
         </p>
       </header>
       {sessions.length > 1 && (
@@ -106,30 +115,36 @@ export async function AnjoBillIndex({ search = {} }: { search?: TopicSearch }) {
           ))}
         </nav>
       )}
-      <nav className="anjo-view-tabs" aria-label="探し方を選ぶ">
-        <Link
-          href={to({ view: "life" })}
-          scroll={false}
-          aria-current={state.view === "life" ? "page" : undefined}
-        >
-          <ReadingText normal="暮らしから見る" hard="事業・内容から見る" />
-        </Link>
-        <Link
-          href={to({ view: "bills" })}
-          scroll={false}
-          aria-current={state.view === "bills" ? "page" : undefined}
-        >
-          <ReadingText normal="議案から見る" hard="議案一覧" />
-        </Link>
-      </nav>
-      <BrowseFilters
-        state={state}
-        themes={themes}
-        categories={TOPIC_CATEGORIES.filter((category) =>
-          topics.some((topic) => topic.content.categories.includes(category))
-        )}
-      />
-      {state.view === "life" ? (
+      {hasTopics && (
+        <>
+          <nav className="anjo-view-tabs" aria-label="探し方を選ぶ">
+            <Link
+              href={to({ view: "life" })}
+              scroll={false}
+              aria-current={view === "life" ? "page" : undefined}
+            >
+              <ReadingText normal="暮らしから見る" hard="事業・内容から見る" />
+            </Link>
+            <Link
+              href={to({ view: "bills" })}
+              scroll={false}
+              aria-current={view === "bills" ? "page" : undefined}
+            >
+              <ReadingText normal="議案から見る" hard="議案一覧" />
+            </Link>
+          </nav>
+          <BrowseFilters
+            state={state}
+            themes={themes}
+            categories={TOPIC_CATEGORIES.filter((category) =>
+              topics.some((topic) =>
+                topic.content.categories.includes(category)
+              )
+            )}
+          />
+        </>
+      )}
+      {view === "life" ? (
         <section aria-labelledby="contents-title">
           <h2 id="contents-title" className="anjo-browse-title">
             <ReadingText normal={topicScope.normal} hard={topicScope.hard} />
@@ -174,13 +189,13 @@ export async function AnjoBillIndex({ search = {} }: { search?: TopicSearch }) {
             />
           </h2>
           <p>
-            <Furigana>
-              予算の見直し、条例などの案、決算、委員などを選ぶ案、報告を分けて掲載しています。予算は会計ごとに1つの議案として掲載し、議案を開くと事業別の説明も読めます。
-            </Furigana>
+            <Furigana>{`予算の見直し、条例などの案、決算、委員などを選ぶ案、報告を分けて掲載しています。予算は会計ごとに1つの議案として掲載し${hasTopics ? "、議案を開くと事業別の説明も読めます" : "ています"}。`}</Furigana>
           </p>
-          <p className="anjo-filter-result" role="status">
-            <Furigana>{`${filterDescription}：${shownBills.length}件`}</Furigana>
-          </p>
+          {hasTopics && (
+            <p className="anjo-filter-result" role="status">
+              <Furigana>{`${filterDescription}：${shownBills.length}件`}</Furigana>
+            </p>
+          )}
           {hasFilters && (
             <p className="anjo-small">
               <Furigana>

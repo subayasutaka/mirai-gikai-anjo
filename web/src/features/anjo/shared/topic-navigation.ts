@@ -12,6 +12,13 @@ export function readTopicSearch(input: TopicSearch) {
     theme: typeof input.theme === "string" ? input.theme.slice(0, 40) : "",
   };
 }
+/** 内容カードが1件もない会期は、選ばれた探し方にかかわらず議案一覧を出す。 */
+export function browseView(
+  state: ReturnType<typeof readTopicSearch>,
+  topicCount: number
+) {
+  return topicCount > 0 ? state.view : "bills";
+}
 export function topicQuery(input: ReturnType<typeof readTopicSearch>) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(input))
