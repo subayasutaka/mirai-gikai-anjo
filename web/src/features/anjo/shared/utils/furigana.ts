@@ -237,111 +237,109 @@ export function readingSegments(
   text: string,
   tokenize: (text: string) => JapaneseToken[]
 ): ReadingSegment[] {
-  return text
-    .split(overridePattern)
-    .flatMap((part, index) => {
-      if (!part) return [];
-      // 奇数番目は overridePattern に当たった部分。
-      const contextual = index % 2 === 1 ? CONTEXTUAL.get(part) : undefined;
-      if (contextual)
-        return /\d/.test(part)
-          ? [{ text: part, reading: contextual }]
-          : splitKanaReading(part, contextual);
-      // 「9月4日・7日」の「7日」のように、月を省いた日付も同じ読み方にする。
-      const date = part.match(
-        /^(?:(\d{1,2})月)?(?:(\d{1,2})日(?:（([日月火水木金土])）)?|(分|末|中))?$/
-      );
-      if (date) {
-        const months = [
-          "",
-          "いちがつ",
-          "にがつ",
-          "さんがつ",
-          "しがつ",
-          "ごがつ",
-          "ろくがつ",
-          "しちがつ",
-          "はちがつ",
-          "くがつ",
-          "じゅうがつ",
-          "じゅういちがつ",
-          "じゅうにがつ",
+  return text.split(overridePattern).flatMap((part, index) => {
+    if (!part) return [];
+    // 奇数番目は overridePattern に当たった部分。
+    const contextual = index % 2 === 1 ? CONTEXTUAL.get(part) : undefined;
+    if (contextual)
+      return /\d/.test(part)
+        ? [{ text: part, reading: contextual }]
+        : splitKanaReading(part, contextual);
+    // 「9月4日・7日」の「7日」のように、月を省いた日付も同じ読み方にする。
+    const date = part.match(
+      /^(?:(\d{1,2})月)?(?:(\d{1,2})日(?:（([日月火水木金土])）)?|(分|末|中))?$/
+    );
+    if (date) {
+      const months = [
+        "",
+        "いちがつ",
+        "にがつ",
+        "さんがつ",
+        "しがつ",
+        "ごがつ",
+        "ろくがつ",
+        "しちがつ",
+        "はちがつ",
+        "くがつ",
+        "じゅうがつ",
+        "じゅういちがつ",
+        "じゅうにがつ",
+      ];
+      const specialDays: Record<number, string> = {
+        1: "ついたち",
+        2: "ふつか",
+        3: "みっか",
+        4: "よっか",
+        5: "いつか",
+        6: "むいか",
+        7: "なのか",
+        8: "ようか",
+        9: "ここのか",
+        10: "とおか",
+        14: "じゅうよっか",
+        20: "はつか",
+        24: "にじゅうよっか",
+      };
+      const digits = [
+        "",
+        "いち",
+        "に",
+        "さん",
+        "よん",
+        "ご",
+        "ろく",
+        "しち",
+        "はち",
+        "く",
+      ];
+      const monthSuffixes: Record<string, string> = {
+        分: "ぶん",
+        末: "まつ",
+        中: "ちゅう",
+      };
+      const month = date[1] ? months[Number(date[1])] : "";
+      const day = Number(date[2]);
+      if (
+        (month || (!date[1] && date[2])) &&
+        (!date[2] || (day >= 1 && day <= 31))
+      ) {
+        const dayReading = date[2]
+          ? specialDays[day] ||
+            `${day >= 20 ? digits[Math.floor(day / 10)] : ""}${day >= 10 ? "じゅう" : ""}${digits[day % 10]}にち`
+          : "";
+        const weekday = date[3];
+        const segments: ReadingSegment[] = [
+          {
+            text: weekday ? part.slice(0, -3) : part,
+            reading:
+              month + dayReading + (date[4] ? monthSuffixes[date[4]] : ""),
+          },
         ];
-        const specialDays: Record<number, string> = {
-          1: "ついたち",
-          2: "ふつか",
-          3: "みっか",
-          4: "よっか",
-          5: "いつか",
-          6: "むいか",
-          7: "なのか",
-          8: "ようか",
-          9: "ここのか",
-          10: "とおか",
-          14: "じゅうよっか",
-          20: "はつか",
-          24: "にじゅうよっか",
-        };
-        const digits = [
-          "",
-          "いち",
-          "に",
-          "さん",
-          "よん",
-          "ご",
-          "ろく",
-          "しち",
-          "はち",
-          "く",
-        ];
-        const monthSuffixes: Record<string, string> = {
-          分: "ぶん",
-          末: "まつ",
-          中: "ちゅう",
-        };
-        const month = date[1] ? months[Number(date[1])] : "";
-        const day = Number(date[2]);
-        if (
-          (month || (!date[1] && date[2])) &&
-          (!date[2] || (day >= 1 && day <= 31))
-        ) {
-          const dayReading = date[2]
-            ? specialDays[day] ||
-              `${day >= 20 ? digits[Math.floor(day / 10)] : ""}${day >= 10 ? "じゅう" : ""}${digits[day % 10]}にち`
-            : "";
-          const weekday = date[3];
-          const segments: ReadingSegment[] = [
-            {
-              text: weekday ? part.slice(0, -3) : part,
-              reading:
-                month + dayReading + (date[4] ? monthSuffixes[date[4]] : ""),
-            },
-          ];
-          if (weekday) {
-            const weekdays: Record<string, string> = {
-              日: "にち",
-              月: "げつ",
-              火: "か",
-              水: "すい",
-              木: "もく",
-              金: "きん",
-              土: "ど",
-            };
-            segments.push(
-              { text: "（" },
-              { text: weekday, reading: weekdays[weekday] },
-              { text: "）" }
-            );
-          }
-          return segments;
+        if (weekday) {
+          const weekdays: Record<string, string> = {
+            日: "にち",
+            月: "げつ",
+            火: "か",
+            水: "すい",
+            木: "もく",
+            金: "きん",
+            土: "ど",
+          };
+          segments.push(
+            { text: "（" },
+            { text: weekday, reading: weekdays[weekday] },
+            { text: "）" }
+          );
         }
+        return segments;
       }
-      if (Object.hasOwn(OVERRIDES, part))
-        return splitKanaReading(part, OVERRIDES[part]);
-      return tokenize(part).flatMap((token) =>
-        splitKanaReading(token.surface_form, token.reading)
-      );
-    });
+    }
+    if (Object.hasOwn(OVERRIDES, part))
+      return splitKanaReading(part, OVERRIDES[part]);
+    return tokenize(part).flatMap((token) =>
+      splitKanaReading(token.surface_form, token.reading)
+    );
+  });
 }
 
 export function rubyNodes(segments: ReadingSegment[]): RootContent[] {
