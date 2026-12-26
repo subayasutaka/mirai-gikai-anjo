@@ -147,6 +147,24 @@ describe("確認済みの固有名詞・語句の読み", () => {
     expect(result).toContainEqual({ text: "9日", reading: "ここのか" });
     expect(result).not.toContainEqual({ text: "1日", reading: "ついたち" });
   });
+
+  it.each([
+    ["9月4日から9日までの委員会", { text: "9日", reading: "ここのか" }],
+    ["12月9日から14日にかけて", { text: "14日", reading: "じゅうよっか" }],
+  ])("%s の終わりの日を日付として読む", (text, expected) => {
+    const result = readingSegments(text, (part) => tokenizer.tokenize(part));
+    expect(result.map((part) => part.text).join("")).toBe(text);
+    expect(result).toContainEqual(expected);
+  });
+
+  it("支給月数の小数を月の名前として読まない", () => {
+    for (const text of ["年間4.7月分", "勤勉0.9月分", "3.5月分から3.55月分"]) {
+      const result = readingSegments(text, (part) => tokenizer.tokenize(part));
+      const readings = result.map((part) => part.reading ?? "").join("");
+      expect(result.map((part) => part.text).join("")).toBe(text);
+      expect(readings).not.toContain("がつ");
+    }
+  });
 });
 
 describe("automatic local furigana", () => {

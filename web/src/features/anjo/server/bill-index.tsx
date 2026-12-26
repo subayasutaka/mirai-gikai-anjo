@@ -103,7 +103,7 @@ export async function AnjoBillIndex({ search = {} }: { search?: TopicSearch }) {
           </Furigana>
         </p>
         <p className="anjo-small">
-          <Furigana>{`掲載済み ${bills.length}件（${countLabel}）。${plannedCount ? `うち${plannedCount}件は提出予定です。` : ""}${hasTopics ? `予算の${topics.length}内容を個別に説明しています。予算・決算の事業別説明は一部を掲載しています。` : ""}`}</Furigana>
+          <Furigana>{`掲載済み ${bills.length}件（${countLabel}）。${plannedCount ? `うち${plannedCount}件は提出予定です。` : ""}${hasTopics ? `予算の${topics.length}項目を個別に説明しています。予算・決算の事業別説明は一部を掲載しています。` : ""}`}</Furigana>
         </p>
       </header>
       {sessions.length > 1 && (

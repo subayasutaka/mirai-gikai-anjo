@@ -224,8 +224,10 @@ const CONTEXTUAL = new Map(
   CONTEXTUAL_READINGS.map(([, text, reading]) => [text, reading])
 );
 const contextPattern = CONTEXTUAL_READINGS.map(([p]) => p).join("|");
+// 「4.7月分」の「7月」のように、小数の一部は日付として読まない。
+// 「4日から9日まで」の「9日」は「ここのか」と読む。
 const overridePattern = new RegExp(
-  `(\\d{1,2}月(?:分|末|中(?![旬学央])|\\d{1,2}日(?:（[日月火水木金土]）)?)?|(?<=[・〜])\\d{1,2}日(?:（[日月火水木金土]）)?|${contextPattern}|${Object.keys(
+  `((?<![\\d.．])\\d{1,2}月(?:分|末|中(?![旬学央])|\\d{1,2}日(?:（[日月火水木金土]）)?)?|(?<=[・〜]|日から)\\d{1,2}日(?:（[日月火水木金土]）)?|${contextPattern}|${Object.keys(
     OVERRIDES
   )
     .sort((a, b) => b.length - a.length)
