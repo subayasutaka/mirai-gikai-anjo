@@ -15,9 +15,9 @@ export const CHAT_COPY = {
   submit: "AIに質問する",
   answerTitle: "AIの回答",
   answerNote:
-    "AIは誤ることがあります。議案ページの「公式の議案書」で確認してください。",
+    "AIは誤ることがあります。議案ページの「公式の資料を開く」で確認してください。",
   topicAnswerNote:
-    "AIは誤ることがあります。このページの「原資料と確認した範囲」で確認してください。",
+    "AIは誤ることがあります。このページの「公式の原資料を開く」で確認してください。",
   failed: "回答を取得できませんでした。",
   communicationFailed: "通信に失敗しました。",
 } as const;

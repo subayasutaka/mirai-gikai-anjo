@@ -80,7 +80,7 @@ export async function AnjoShell({ children }: { children: ReactNode }) {
         )}
         <p>
           <Furigana>
-            説明文は公開資料をもとにCodexが下書きし、運営者が確認・更新します。原資料と異なる場合は原資料を優先してください。ふりがなは自動で付けるため、読みが正しくないことがあります。
+            説明文は公開資料をもとにAI（Codex・Claude）が下書きし、運営者が確認・更新します。原資料と異なる場合は原資料を優先してください。ふりがなは自動で付けるため、読みが正しくないことがあります。
           </Furigana>
         </p>
         <details className="anjo-photo-credits">

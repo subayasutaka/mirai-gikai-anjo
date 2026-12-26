@@ -130,6 +130,17 @@ describe("すば康貴の賛否と理由をAIに渡す", () => {
   });
 });
 
+describe("回答に添える出典", () => {
+  it.each([ANJO_SYSTEM_PROMPT, ANJO_SYSTEM_PROMPT_WITH_OPERATOR_STANCE])(
+    "質疑・答弁・討論が根拠なら、会議の日付と会議名を挙げさせる",
+    (system) => {
+      expect(system).toContain(
+        "質疑・答弁・討論が根拠なら、予算書ではなく会議の日付と会議名を挙げてください"
+      );
+    }
+  );
+});
+
 describe("送る案内文で資料の長さを測る", () => {
   it("長い案内文を送るときは、その長さを含めて上限を判定する", () => {
     const bill = {
