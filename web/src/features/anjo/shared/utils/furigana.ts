@@ -123,9 +123,91 @@ const OVERRIDES: Record<string, string> = {
   後輪: "こうりん",
   以上の方: "いじょうのかた",
   未満の方: "みまんのかた",
+  // 固有名詞。長田川は愛知県知立建設事務所の管理河川の表、堀内公園は
+  // 県の観光サイト、大洲市は愛媛県の市名の読みで確認（2026年12月26日）。
+  長田川: "おさだがわ",
+  堀内公園: "ほりうちこうえん",
+  大洲市: "おおずし",
+  道の駅: "みちのえき",
+  // 一般の辞書だと語が切れて、読み違いになる語。
+  管理人: "かんりにん",
+  清算人: "せいさんにん",
+  選挙人: "せんきょにん",
+  複数人: "ふくすうにん",
+  何人: "なんにん",
+  一人一人: "ひとりひとり",
+  何食分: "なんしょくぶん",
+  本市: "ほんし",
+  父母: "ふぼ",
+  祖父母: "そふぼ",
+  同一: "どういつ",
+  一定数: "いっていすう",
+  一体型: "いったいがた",
+  年割: "ねんわり",
+  定年前: "ていねんまえ",
+  宿日直: "しゅくにっちょく",
+  上期: "かみき",
+  別添: "べってん",
+  協働: "きょうどう",
+  植栽: "しょくさい",
+  外構: "がいこう",
+  街区: "がいく",
+  館内: "かんない",
+  開苑: "かいえん",
+  狭あい: "きょうあい",
+  湛水: "たんすい",
+  受水量: "じゅすいりょう",
+  "（雨水）": "（うすい）",
+  雨水貯留: "うすいちょりゅう",
+  雨水幹線: "うすいかんせん",
+  仮置場: "かりおきば",
+  貸出場所: "かしだしばしょ",
+  民設民営: "みんせつみんえい",
+  申込み: "もうしこみ",
+  着ぐるみ: "きぐるみ",
+  正しく: "ただしく",
+  罪種: "ざいしゅ",
+  罰: "ばつ",
+  罰則: "ばっそく",
+  罰金: "ばっきん",
+  原議案: "げんぎあん",
+  納期限: "のうきげん",
+  資金前渡: "しきんぜんと",
+  売払代: "うりはらいだい",
+  入札差金等: "にゅうさつさきんとう",
+  組入資本金: "くみいれしほんきん",
+  備消耗品: "びしょうもうひん",
+  要保護及準要保護: "ようほごおよびじゅんようほご",
+  要件の下で: "ようけんのもとで",
+  環境の下で: "かんきょうのもとで",
+  "、後に": "、のちに",
 };
+// 前後の文字で読みが決まる語。
+const CONTEXTUAL_READINGS: readonly (readonly [string, string, string])[] = [
+  ["(?<![\\d,.])1人", "1人", "ひとり"],
+  ["(?<![\\d,.])2人", "2人", "ふたり"],
+  // 「年6回」「年に4つ」は「ねん」。「来年3月」「その年に」は辞書の読みに任せる。
+  [
+    "(?<![来去今昨翌本同毎各前\\d])年(?=\\d)|(?<![来去今昨翌本同毎各前の\\d])年(?=に\\d)",
+    "年",
+    "ねん",
+  ],
+  ["各年(?!度)", "各年", "かくねん"],
+  // 「工事の間」「使っている間」は「あいだ」。
+  ["(?<=の|いる|ない)間(?=[、にでな])(?!に合)", "間", "あいだ"],
+  // 「協議を行った」「受けて行っている」は「おこなう」。
+  [
+    "(?<=[をがはでも]|どおりに|ために|以降に|(?<!連れ|持っ|出)て)行っ(?=[たて])",
+    "行っ",
+    "おこなっ",
+  ],
+];
+const CONTEXTUAL = new Map(
+  CONTEXTUAL_READINGS.map(([, text, reading]) => [text, reading])
+);
+const contextPattern = CONTEXTUAL_READINGS.map(([p]) => p).join("|");
 const overridePattern = new RegExp(
-  `(\\d{1,2}月(?:分|\\d{1,2}日(?:（[日月火水木金土]）)?)?|(?<=[・〜])\\d{1,2}日(?:（[日月火水木金土]）)?|${Object.keys(
+  `(\\d{1,2}月(?:分|末|中(?![旬学央])|\\d{1,2}日(?:（[日月火水木金土]）)?)?|(?<=[・〜])\\d{1,2}日(?:（[日月火水木金土]）)?|${contextPattern}|${Object.keys(
     OVERRIDES
   )
     .sort((a, b) => b.length - a.length)
@@ -139,11 +221,17 @@ export function readingSegments(
 ): ReadingSegment[] {
   return text
     .split(overridePattern)
-    .filter(Boolean)
-    .flatMap((part) => {
+    .flatMap((part, index) => {
+      if (!part) return [];
+      // 奇数番目は overridePattern に当たった部分。
+      const contextual = index % 2 === 1 ? CONTEXTUAL.get(part) : undefined;
+      if (contextual)
+        return /\d/.test(part)
+          ? [{ text: part, reading: contextual }]
+          : splitKanaReading(part, contextual);
       // 「9月4日・7日」の「7日」のように、月を省いた日付も同じ読み方にする。
       const date = part.match(
-        /^(?:(\d{1,2})月)?(?:(\d{1,2})日(?:（([日月火水木金土])）)?|(分))?$/
+        /^(?:(\d{1,2})月)?(?:(\d{1,2})日(?:（([日月火水木金土])）)?|(分|末|中))?$/
       );
       if (date) {
         const months = [
@@ -188,6 +276,11 @@ export function readingSegments(
           "はち",
           "く",
         ];
+        const monthSuffixes: Record<string, string> = {
+          分: "ぶん",
+          末: "まつ",
+          中: "ちゅう",
+        };
         const month = date[1] ? months[Number(date[1])] : "";
         const day = Number(date[2]);
         if (
@@ -202,7 +295,8 @@ export function readingSegments(
           const segments: ReadingSegment[] = [
             {
               text: weekday ? part.slice(0, -3) : part,
-              reading: month + dayReading + (date[4] ? "ぶん" : ""),
+              reading:
+                month + dayReading + (date[4] ? monthSuffixes[date[4]] : ""),
             },
           ];
           if (weekday) {
