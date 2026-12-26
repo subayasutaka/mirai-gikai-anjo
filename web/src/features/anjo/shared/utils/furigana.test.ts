@@ -54,6 +54,7 @@ describe("確認済みの固有名詞・語句の読み", () => {
     ["繰越明許費を設定", "繰越明許費", "くりこしめいきょひ"],
     ["支出済額は0円", "支出済額", "ししゅつずみがく"],
     ["道路・橋と河川", "道路・橋", "どうろ・はし"],
+    ["左の後輪が損傷した", "後輪", "こうりん"],
   ])("%s の %s を %s と読む", (text, word, reading) => {
     const result = readingSegments(text, (part) => tokenizer.tokenize(part));
     expect(result.map((part) => part.text).join("")).toBe(text);
