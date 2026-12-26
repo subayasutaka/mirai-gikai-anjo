@@ -35,3 +35,13 @@ export function formatProgressDateRange(
   const endLabel = formatProgressDate(end);
   return endLabel && end !== start ? `${startLabel}〜${endLabel}` : startLabel;
 }
+
+/** 日程が2つ以上の年にまたがるか（継続審査の議案など）。 */
+export function spansMultipleYears(
+  values: readonly (string | null | undefined)[]
+): boolean {
+  const years = values.flatMap((value) =>
+    value && isProgressDate(value) ? [value.slice(0, 4)] : []
+  );
+  return new Set(years).size > 1;
+}

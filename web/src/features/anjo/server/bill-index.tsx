@@ -72,6 +72,10 @@ export async function AnjoBillIndex({ search = {} }: { search?: TopicSearch }) {
     ? bills.filter((b) => matchedBillIds.has(b.id))
     : bills;
   const counts = countAnjoDocuments(bills);
+  // その会期に無い種類（0件）は書かない。
+  const countLabel = ANJO_DOCUMENT_KINDS.filter(({ kind }) => counts[kind] > 0)
+    .map(({ kind, label }) => `${label}${counts[kind]}件`)
+    .join("・");
   const plannedCount = bills.filter((bill) =>
     isAnjoSubmissionPlanned(bill.name, bill.status)
   ).length;
@@ -99,7 +103,7 @@ export async function AnjoBillIndex({ search = {} }: { search?: TopicSearch }) {
           </Furigana>
         </p>
         <p className="anjo-small">
-          <Furigana>{`掲載済み ${bills.length}件（議案${counts.bill}件・決算認定${counts.certification}件・人事の同意${counts.consent}件${counts.inquiry ? `・諮問${counts.inquiry}件` : ""}・報告${counts.report}件）。${plannedCount ? `うち${plannedCount}件は提出予定です。` : ""}${hasTopics ? `予算の${topics.length}内容を個別に説明しています。予算・決算の事業別説明は一部を掲載しています。` : ""}`}</Furigana>
+          <Furigana>{`掲載済み ${bills.length}件（${countLabel}）。${plannedCount ? `うち${plannedCount}件は提出予定です。` : ""}${hasTopics ? `予算の${topics.length}内容を個別に説明しています。予算・決算の事業別説明は一部を掲載しています。` : ""}`}</Furigana>
         </p>
       </header>
       {sessions.length > 1 && (
@@ -189,7 +193,7 @@ export async function AnjoBillIndex({ search = {} }: { search?: TopicSearch }) {
             />
           </h2>
           <p>
-            <Furigana>{`予算の見直し、条例などの案、決算、委員などを選ぶ案、報告を分けて掲載しています。予算は会計ごとに1つの議案として掲載し${hasTopics ? "、議案を開くと事業別の説明も読めます" : "ています"}。`}</Furigana>
+            <Furigana>{`案や報告を種類ごとに分けて掲載しています。予算は会計ごとに1つの議案として掲載し${hasTopics ? "、議案を開くと事業別の説明も読めます" : "ています"}。`}</Furigana>
           </p>
           {hasTopics && (
             <p className="anjo-filter-result" role="status">
@@ -247,7 +251,7 @@ function BillGroups({
 }) {
   const labels = {
     bill: "条例などの案",
-    certification: "昨年度のお金の使い方",
+    certification: "前の年度のお金の使い方",
     consent: "委員などを選ぶ案",
     inquiry: "市長が議会に意見を聞く案",
     report: "市からの報告",
@@ -300,7 +304,7 @@ function BillGroups({
         )}
         {kind === "certification" && (
           <p className="anjo-small">
-            <Furigana>昨年度のお金の使い方や経営実績を確認します。</Furigana>
+            <Furigana>前の年度のお金の使い方や経営実績を確認します。</Furigana>
           </p>
         )}
         {kind === "report" && (
@@ -396,7 +400,7 @@ function BillCard({
           <Furigana>
             {topicCount
               ? `議案を開くと、中の${topicCount}項目の説明も読めます（一部抜粋）。`
-              : "事業別の説明は準備中です。議案全体の説明を読めます。"}
+              : "議案全体の説明を読めます。"}
           </Furigana>
         </p>
       )}

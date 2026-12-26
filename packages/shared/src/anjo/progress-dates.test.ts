@@ -4,6 +4,7 @@ import {
   formatProgressDateRange,
   formatProgressDateWithYear,
   isProgressDate,
+  spansMultipleYears,
 } from "./progress-dates";
 
 describe("milestone civil dates", () => {
@@ -60,5 +61,15 @@ describe("年を含む日付", () => {
     expect(formatProgressDateWithYear("2026-10-30")).toBe("2026年10月30日");
     expect(formatProgressDateWithYear("2026-02-30")).toBeNull();
     expect(formatProgressDateWithYear(null)).toBeNull();
+  });
+});
+
+describe("spansMultipleYears", () => {
+  it("前の年に出された継続審査の議案だけ true", () => {
+    expect(
+      spansMultipleYears(["2023-06-08", "2023-06-16", "2026-09-09", "2026-09-15"])
+    ).toBe(true);
+    expect(spansMultipleYears(["2026-11-30", "2026-12-18", null])).toBe(false);
+    expect(spansMultipleYears([null, undefined, "invalid"])).toBe(false);
   });
 });
